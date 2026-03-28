@@ -1,6 +1,7 @@
 # Fraud Detection Model Benchmarking
 
-This project presents a comparative study of ensemble aggregation strategies and advanced supervised models for detecting fraudulent e-commerce transactions in a highly imbalanced dataset.
+This project presents a comparative study of ensemble aggregation strategies and advanced supervised models for detecting fraudulent e-commerce transactions in a highly imbalanced dataset. For more detailed information, please refer to the full project report:  
+[Project Report](Project%20Report.pdf)
 
 ---
 
