@@ -10,8 +10,7 @@ library(caret)
 
 
 # Load Dataset
-file_path <- "transactions.csv" 
-
+file_path <- "../Dataset & Feature Engineered data/transactions.csv"
 if (file.exists(file_path)) {
   df <- read.csv(file_path)
   print("SUCCESS: Dataset loaded successfully.")
@@ -61,7 +60,7 @@ p1 <- ggplot(df_clean, aes(x = is_fraud, fill = is_fraud)) +
   theme_minimal(base_size = 14) +
   theme(legend.position = "none", panel.grid.major.x = element_blank())
 
-ggsave("plot_1_class_imbalance.png", p1, width = 8, height = 6, dpi = 300)
+ggsave("Figures/plot_1_class_imbalance.png", p1, width = 8, height = 6, dpi = 300)
 print(p1)
 
 # Plot 2: Spending Behavior (Log Scale)
@@ -76,7 +75,7 @@ p2 <- ggplot(df_clean, aes(x = amount, fill = is_fraud)) +
   theme_minimal(base_size = 14) +
   theme(legend.position = "none", strip.text = element_text(face = "bold"))
 
-ggsave("plot_2_spending_behavior.png", p2, width = 10, height = 6, dpi = 300)
+ggsave("Figures/plot_2_spending_behavior.png", p2, width = 10, height = 6, dpi = 300)
 print(p2)
 
 # Plot 3: Geolocation Analysis
@@ -91,7 +90,7 @@ p3 <- ggplot(df_clean, aes(x = is_fraud, y = shipping_distance_km, fill = is_fra
   theme_minimal(base_size = 14) +
   theme(legend.position = "none", panel.grid.major.x = element_blank())
 
-ggsave("plot_3_geolocation.png", p3, width = 8, height = 6, dpi = 300)
+ggsave("Figures/plot_3_geolocation.png", p3, width = 8, height = 6, dpi = 300)
 print(p3)
 
 
@@ -110,7 +109,7 @@ p4 <- df_clean %>%
   theme_minimal(base_size = 14) +
   theme(panel.grid.major.y = element_blank())
 
-ggsave("plot_4_high_risk_sectors.png", p4, width = 9, height = 6, dpi = 300)
+ggsave("Figures/plot_4_high_risk_sectors.png", p4, width = 9, height = 6, dpi = 300)
 print(p4)
 
 # Plot 5: Temporal Patterns (Time of Day)
@@ -129,7 +128,7 @@ p5 <- df_clean %>%
   theme_minimal(base_size = 14) +
   theme(legend.position = "none")
 
-ggsave("plot_5_temporal_patterns.png", p5, width = 10, height = 6, dpi = 300)
+ggsave("Figures/plot_5_temporal_patterns.png", p5, width = 10, height = 6, dpi = 300)
 print(p5)
 
 # Plot 6: Security Checks (AVS)
@@ -144,7 +143,7 @@ p6 <- ggplot(df_clean, aes(x = avs_match, fill = is_fraud)) +
   theme_minimal(base_size = 14) +
   theme(panel.grid.major.x = element_blank())
 
-ggsave("plot_6_avs_security.png", p6, width = 10, height = 6, dpi = 300)
+ggsave("Figures/plot_6_avs_security.png", p6, width = 10, height = 6, dpi = 300)
 print(p6)
 
 # PLOT 7: FRAUD PER COUNTRY
@@ -178,7 +177,7 @@ p7 <- ggplot(p7_filtered,
 
 
 print(p7)
-ggsave(filename = "plot_7_fraud_rate_per_country.png", plot = p7, width = 10, height = 6, dpi = 300)
+ggsave(filename = "Figures/plot_7_fraud_rate_per_country.png", plot = p7, width = 10, height = 6, dpi = 300)
 
 # PLOT 8: SKEWNESS IN THE DATA
 skew_data <- df_clean %>%
@@ -205,7 +204,7 @@ p8 <- ggplot(skew_data, aes(x = value)) +
 print(p8)
 
 ggsave(
-  filename = "plot_8_skewness_continuous_features.png",
+  filename = "Figures/plot_8_skewness_continuous_features.png",
   plot = p8,
   width = 12,
   height = 6,
@@ -262,7 +261,7 @@ p_corr <- ggplot(cor_long, aes(
   )
 
 print(p_corr)
-ggsave("correlation_heatmap.png", p_corr, width = 10, height = 8, dpi = 300)
+ggsave("Figures/correlation_heatmap.png", p_corr, width = 10, height = 8, dpi = 300)
 
 df_engineered <- df_clean %>%
   # Remove non-predictive features according to correlation analysis
@@ -316,22 +315,22 @@ df_engineered <- df_clean %>%
 
 # PHASE 4: DATA EXPORT
 
-save_path <- "transactions_pre_processed.csv"
+save_path <- "Dataset & Feature Engineered data/transactions_pre_processed.csv"
 
 write.csv(df_engineered, save_path, row.names = FALSE)
 
 print(paste("File saved at:", save_path))
 
 ## Train/Test Split (80/20)
-df <- read.csv("transactions_pre_processed.csv")
+df <- read.csv("Dataset & Feature Engineered data/transactions_pre_processed.csv")
 
 split_and_save_data <- function(
   df,
   target_col = "is_fraud",
   test_size = 0.2,
   random_state = 42,
-  train_path = "train.csv",
-  test_path = "test.csv"
+  train_path = "Dataset & Feature Engineered data/train.csv",
+  test_path = "Dataset & Feature Engineered data/test.csv"
 ) {
 
   set.seed(random_state)
