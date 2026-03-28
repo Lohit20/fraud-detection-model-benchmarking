@@ -112,22 +112,20 @@ Fraudulent transactions tend to appear in two main regions:
 Mid-range transactions show overlap between fraud and legitimate activity, making them harder to classify.
 
 ### 5.3 Shipping Distance
+![Shipping Distance](Data%20Understanding,%20Exploration%20&%20Feature%20Engineering/Figures/plot_3_geolocation.png)
 
-Fraudulent transactions are generally associated with:
+Legitimate transactions are typically associated with shorter shipping distances, with the median distance appearing to lie in the range of approximately 50–150 km, and the majority of transactions concentrated below 500 km, reflecting stable and localised customer purchasing behaviour. In contrast, fraudulent transactions exhibit a substantially higher median shipping distance, with the median positioned closer to 800–1,000 km and a broader interquartile range extending beyond this level. Additionally, fraudulent transactions show a greater spread of long-distance outliers, frequently exceeding 1,000 km, indicating cross-regional or cross-border delivery patterns. From a business perspective, this spatial divergence suggests that fraud is more likely to involve geographically anomalous shipping locations, increasing operational risk through higher delivery costs, delayed detection, and elevated chargeback exposure. Consequently, these findings support the inclusion of distance-based geolocation features in fraud detection models and justify the use of risk controls that flag unusually distant transactions while minimising unnecessary friction for legitimate customers with consistent delivery behaviour
 
-* Larger shipping distances
-* More extreme outliers
-
-### 5.4 Merchant Categories
-
+### 5.4 High Risk Sector
+![High Risk Sector](Data%20Understanding,%20Exploration%20&%20Feature%20Engineering/Figures/plot_4_high_risk_sectors.png)
 Higher fraud rates were observed in categories such as:
 
 * Travel
 * Electronics
 
 ### 5.5 Time Patterns
-
-Fraudulent activity is more frequent during **late-night hours**, unlike legitimate transactions which follow typical daily patterns.
+![Temporal Patterns](Data%20Understanding,%20Exploration%20&%20Feature%20Engineering/Figures/plot_5_temporal_patterns.png)
+Legitimate transaction volume remains relatively stable throughout the day, fluctuating narrowly between approximately 12,000 and 12,500 transactions per hour, with modest increases during typical active hours and no pronounced overnight decline. In contrast, fraudulent transaction volume is consistently present across all hours, ranging roughly between 240 and 310 transactions per hour, and does not exhibit a clear reduction during standard sleeping hours (approximately 00:00–06:00 UTC). Notably, fraud volumes remain elevated during late-night and early-morning periods especially between **2am to 5am**, while legitimate activity shows less variability. From a business perspective, this temporal persistence suggests that fraudulent activity is less constrained by human behavioural cycles and is likely driven by automated or coordinated processes. This insight underscores the importance of continuous, round-the-clock fraud monitoring and supports the inclusion of time-based features in fraud detection models, enabling institutions to identify elevated risk during periods when legitimate customer activity is relatively stable but fraud remains active.
 
 ### 5.6 Security Indicators
 
@@ -140,6 +138,7 @@ Transactions with **AVS mismatches**, particularly on web channels, are more lik
 The project uses two main modelling strategies.
 
 ### 6.1 Baseline Ensemble Framework
+![Baseline Architecture](Comparative%20Evaluation%20Figures%20of%20Advanced%20and%20Baseline%20Models/Baseline%20Architecture%20Diagram.png)
 
 A shared two-layer ensemble was used to allow fair comparison across aggregation methods.
 
@@ -195,32 +194,126 @@ Accuracy was not used as a primary metric.
 
 ---
 
-## 8. Results
+## 8. Results & Key Insights
 
-### 8.1 Best Balanced Model
+This project evaluates fraud detection models from a practical perspective.  
+Instead of focusing only on accuracy, the analysis considers:
 
-**Trimmed Mean Aggregation**
+- **Recall** (how many fraud cases are detected)  
+- **Precision** (how reliable the alerts are)  
+- **False positives** (operational cost of incorrect alerts)  
 
-* Achieves a good balance between recall and precision
-* Suitable for practical deployment
-
----
-
-### 8.2 Best Individual Model
-
-**XGBoost**
-
-* Strong overall performance
-* High fraud detection with controlled false positives
+This is important because fraud datasets are highly imbalanced, and accuracy alone can be misleading.
 
 ---
 
-### 8.3 High Recall Models
+### 1. Impact of Aggregation Strategy
 
-* Max Probability
-* Threshold-Aware Aggregation
+All baseline models used the same set of base learners:
+- Logistic Regression  
+- K-Nearest Neighbours  
+- Random Forest  
+- Gaussian Naive Bayes  
 
-These models achieve very high recall but generate many false positives, making them more suitable for initial screening.
+However, changing only the **aggregation method** produced large differences in performance.
+
+- Recall ranged from approximately **65% to 91%**  
+- Precision ranged from approximately **10% to 51%**  
+- False positives reduced from around **10,000 to 800**
+
+**Key Insight:**  
+The way models are combined has a major impact on results. Aggregation is not just a technical detail—it directly affects how the system performs in real-world use.
+
+---
+
+### 2. Trade-off Between Recall and Precision
+
+Two clear types of model behaviour were observed:
+
+#### High Recall Models (Max Probability, Threshold-Aware)
+- Detect more than **90% of fraud cases**
+- Generate a large number of false positives (~10,000)
+
+These models are useful when the goal is to detect as much fraud as possible.  
+However, they are not suitable for direct use in production due to the high number of incorrect alerts.
+
+---
+
+#### Balanced Models (Trimmed Mean, Weighted Average)
+- Recall between **65% and 82%**
+- Much higher precision (up to **51%**)
+- Significantly fewer false positives (around **800 to 3,800**)
+
+These models produce more reliable alerts and are more suitable for real-world deployment.
+
+---
+
+### 3. Best Baseline Model
+
+The **Trimmed Mean aggregation** provided the best balance between fraud detection and alert quality.
+
+- Precision: **0.514**  
+- Recall: **0.658**  
+- F1-score: **0.577**  
+- False positives: **~823**
+
+**Key Insight:**  
+This model generates high-quality alerts while keeping false positives low, making it suitable for operational use.
+
+---
+
+### 4. Best Advanced Model
+
+Among the advanced models, **XGBoost** achieved the strongest overall performance.
+
+- Recall: **0.870**  
+- Precision: **0.334**  
+- ROC-AUC: **0.974**  
+- PR-AUC: **0.820**
+
+**Key Insight:**  
+XGBoost is highly effective at ranking transactions by risk, making it well-suited for fraud detection systems that prioritise investigation.
+
+---
+
+### 5. Baseline vs Advanced Model Comparison
+
+The most important comparison in this project is between:
+
+- **Trimmed Mean (best baseline)**  
+- **XGBoost (best advanced model)**  
+
+| Model | Strength | Limitation |
+|------|--------|-----------|
+| Trimmed Mean | High precision, fewer false positives | Lower recall |
+| XGBoost | High recall, strong detection ability | More false positives |
+
+**Conclusion:**
+- If the goal is **accurate and reliable alerts**, Trimmed Mean is more suitable  
+- If the goal is **maximum fraud detection**, XGBoost performs better  
+
+---
+
+### 6. Visual Comparison
+
+#### ROC Curve Comparison
+![ROC Comparison](Comparative%20Evaluation%20Figures%20of%20Advanced%20and%20Baseline%20Models/unique_vs_bestbaseline_roc_curves.png)
+
+#### Precision-Recall Trade-off
+![PR Comparison](Comparative%20Evaluation%20Figures%20of%20Advanced%20and%20Baseline%20Models/unique_vs_bestbaseline_recall_precision.png)
+
+---
+
+### 7. Final Takeaway
+
+There is no single model that performs best in all situations.
+
+- High-recall models detect more fraud but increase operational cost  
+- High-precision models reduce false alerts but may miss some fraud  
+
+The most effective approach is to **combine models and adjust them based on business needs**.
+
+This project shows that **model selection should be guided by the desired balance between fraud detection and operational efficiency**, rather than relying on a single metric.
 
 ---
 
@@ -275,6 +368,7 @@ FRAUD-DETECTION-MODEL-BENCHMARKING/
 │   ├── Figures/
 │   └── Data_preprocessing.R
 │
+├── Project Report.pdf
 ├── venv/
 ├── .gitignore
 ├── requirements.txt
